@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  namespace: retail
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: product-service
+
+  template:
+    metadata:
+      labels:
+        app: product-service
+
+    spec:
+      containers:
+      - name: product-service
+        image: vijaykardak/product-service:v1
+
+        ports:
+        - containerPort: 5002
+
+        env:
+        - name: APP_HOST
+          value: "gateway-service"
+
+        volumeMounts:
+        - name: config
+          mountPath: /app/credentials/config.js
+          subPath: config.js
+
+      volumes:
+      - name: config
+        configMap:
+          name: retail-config
+
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-service
+  namespace: retail
+
+spec:
+  selector:
+    app: product-service
+
+  ports:
+  - port: 5002
+    targetPort: 5002
+
+  type: ClusterIP

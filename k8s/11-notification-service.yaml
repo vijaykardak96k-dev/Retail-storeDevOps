@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: retail
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: notification-service
+
+  template:
+    metadata:
+      labels:
+        app: notification-service
+
+    spec:
+      containers:
+      - name: notification-service
+        image: vijaykardak/notification-service:v1
+
+        ports:
+        - containerPort: 5006
+
+        env:
+        - name: APP_HOST
+          value: "gateway-service"
+
+        volumeMounts:
+        - name: config
+          mountPath: /app/credentials/config.js
+          subPath: config.js
+
+      volumes:
+      - name: config
+        configMap:
+          name: retail-config
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: retail
+
+spec:
+  selector:
+    app: notification-service
+
+  ports:
+  - port: 5006
+    targetPort: 5006
+
+  type: ClusterIP

@@ -1,14 +1,16 @@
 /**
  * Frontend config
  * ---------------------------------------------------------------
- * Browser code cannot import a Node.js file from outside the Vite
- * project root, so this file mirrors the single value the frontend
- * needs from the central ../../credentials/config.js.
+ * Kubernetes:
+ * Ingress exposes /api and forwards traffic to gateway-service.
  *
- * IMPORTANT: If you change API_GATEWAY_URL in credentials/config.js
- * (e.g. localhost -> your server IP), also update VITE_API_GATEWAY_URL
- * in frontend/.env to match. That is the ONLY frontend file that
- * needs touching.
+ * Browser will call:
+ * http://<load-balancer>/api
+ *
+ * Do not use localhost or service DNS here because this code
+ * runs inside the user's browser.
  * ---------------------------------------------------------------
  */
-export const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || "http://localhost:5000";
+
+export const API_BASE_URL =
+  import.meta.env.VITE_API_GATEWAY_URL || "/api";
