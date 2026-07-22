@@ -1,0 +1,10 @@
+import client from "./client";
+export const getProducts = (params) => client.get("/products", { params }).then((r) => r.data);
+export const getProduct = (id) => client.get(`/products/${id}`).then((r) => r.data);
+export const getRelated = (id) => client.get(`/products/${id}/related`).then((r) => r.data);
+export const getCategories = () => client.get("/products/categories").then((r) => r.data);
+export const addReview = (id, data) => client.post(`/products/${id}/reviews`, data).then((r) => r.data);
+export const createProduct = (data) => client.post("/products", data).then((r) => r.data);
+export const updateProduct = (id, data) => client.put(`/products/${id}`, data).then((r) => r.data);
+export const deleteProduct = (id) => client.delete(`/products/${id}`).then((r) => r.data);
+export const getProductStats = () => client.get("/products/stats").then((r) => r.data);

@@ -1,0 +1,12 @@
+import client from "./client";
+export const getProfile = () => client.get("/users/profile").then((r) => r.data);
+export const updateProfile = (data) => client.put("/users/profile", data).then((r) => r.data);
+export const changePassword = (data) => client.put("/users/change-password", data).then((r) => r.data);
+export const addAddress = (data) => client.post("/users/addresses", data).then((r) => r.data);
+export const deleteAddress = (id) => client.delete(`/users/addresses/${id}`).then((r) => r.data);
+export const getWishlist = () => client.get("/users/wishlist").then((r) => r.data);
+export const addToWishlist = (productId) => client.post("/users/wishlist", { productId }).then((r) => r.data);
+export const removeFromWishlist = (productId) => client.delete(`/users/wishlist/${productId}`).then((r) => r.data);
+export const getAllUsers = (params) => client.get("/users", { params }).then((r) => r.data);
+export const getUserStats = () => client.get("/users/stats").then((r) => r.data);
+export const blockUser = (id, isBlocked) => client.put(`/users/${id}/block`, { isBlocked }).then((r) => r.data);
