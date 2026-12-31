@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: retail-config
+data:
+  config.js: |
+    const PORTS = {
+      GATEWAY: 5000, AUTH: 5001, PRODUCT: 5002, CART: 5003,
+      ORDER: 5004, USER: 5005, NOTIFICATION: 5006, FRONTEND: 3000,
+    };
+    const hosts = Array.from({ length: {{ .Values.mongodb.replicas }} }, (_, i) => `mongodb-${i}.mongo-svc:27017`).join(",");
+    module.exports = {
+      PORTS,
+      FRONTEND_URL: "http://frontend:3000",
+      API_GATEWAY_URL: "http://gateway-service:5000",
+      AUTH_SERVICE_URL: "http://auth-service:5001",
+      PRODUCT_SERVICE_URL: "http://product-service:5002",
+      CART_SERVICE_URL: "http://cart-service:5003",
+      ORDER_SERVICE_URL: "http://order-service:5004",
+      USER_SERVICE_URL: "http://user-service:5005",
+      NOTIFICATION_SERVICE_URL: "http://notification-service:5006",
+      MONGODB_URL: `mongodb://${hosts}/retail-store?replicaSet=rs0`,
+      JWT_SECRET: process.env.JWT_SECRET,
+      JWT_EXPIRES_IN: "7d",
+      ADMIN_USERNAME: process.env.ADMIN_USERNAME,
+      ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+    };
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-nginx
+data:
+  default.conf: |
+    server {
+      listen 80;
+      root /usr/share/nginx/html;
+      # the UI calls /api/api/...; lets port-forward work without an Ingress
+      location /api/api/ { proxy_pass http://gateway-service:5000/api/; }
+      location / { try_files $uri $uri/ /index.html; }
+    }
+---
+{{- $old := lookup "v1" "Secret" .Release.Namespace "retail-secret" }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: retail-secret
+type: Opaque
+data:
+  {{- if $old }}
+  JWT_SECRET: {{ index $old.data "JWT_SECRET" }}
+  {{- else }}
+  JWT_SECRET: {{ randAlphaNum 48 | b64enc }}
+  {{- end }}
+  ADMIN_USERNAME: {{ .Values.admin.username | b64enc }}
+  ADMIN_PASSWORD: {{ .Values.admin.password | toString | b64enc }}

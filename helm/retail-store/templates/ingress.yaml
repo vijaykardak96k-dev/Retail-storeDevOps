@@ -1,0 +1,30 @@
+{{- if .Values.ingress.enabled }}
+{{- range $i := list
+  (dict "name" "frontend-ingress" "path" "/" "type" "Prefix" "svc" "frontend" "port" 3000 "rewrite" false)
+  (dict "name" "api-ingress" "path" "/api(/|$)(.*)" "type" "ImplementationSpecific" "svc" "gateway-service" "port" 5000 "rewrite" true) }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $i.name }}
+  {{- if $i.rewrite }}
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  {{- end }}
+spec:
+  ingressClassName: {{ $.Values.ingress.className }}
+  rules:
+    - http:
+        paths:
+          - path: {{ $i.path }}
+            pathType: {{ $i.type }}
+            backend:
+              service:
+                name: {{ $i.svc }}
+                port: { number: {{ $i.port }} }
+      {{- with $.Values.ingress.host }}
+      host: {{ . }}
+      {{- end }}
+{{- end }}
+{{- end }}

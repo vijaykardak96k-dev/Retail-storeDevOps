@@ -85,11 +85,6 @@ Then open **http://localhost:3000**.
 - Register a new customer account from the UI, or
 - **Admin login** (hardcoded per spec): username `Vijay`, password `123`
 
-## What's intentionally NOT included
-
-No Dockerfiles, docker-compose, Kubernetes manifests, Helm charts, Terraform,
-CI/CD pipelines, or Nginx/Ingress configs — this is pure application source
-code, ready for you to containerize and orchestrate as your own DevOps exercise.
 
 ## Tech stack
 

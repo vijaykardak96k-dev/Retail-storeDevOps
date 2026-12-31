@@ -1,0 +1,28 @@
+mongodb:
+  image: mongo:7.0
+  replicas: 3
+  storage: 5Gi
+  # Empty = cluster default StorageClass. On EKS/kops set e.g. gp3 or kops-csi-1-21
+  storageClassName: ""
+
+admin:
+  username: Vijay
+  password: "123"        # change: --set admin.password=...
+
+ingress:
+  enabled: true
+  className: nginx
+  host: ""               # empty = any host / load balancer address
+
+services:
+  gateway:      { image: "vijaykardak/gateway-service:v1",      port: 5000, replicas: 2, waitForMongo: false }
+  auth:         { image: "vijaykardak/auth-service:v1",         port: 5001, replicas: 2, waitForMongo: true }
+  product:      { image: "vijaykardak/product-service:v1",      port: 5002, replicas: 1, waitForMongo: true }  # 1 avoids double seeding
+  cart:         { image: "vijaykardak/cart-service:v1",         port: 5003, replicas: 2, waitForMongo: true }
+  order:        { image: "vijaykardak/order-service:v1",        port: 5004, replicas: 2, waitForMongo: true }
+  user:         { image: "vijaykardak/user-service:v1",         port: 5005, replicas: 2, waitForMongo: true }
+  notification: { image: "vijaykardak/notification-service:v1", port: 5006, replicas: 2, waitForMongo: true }
+
+frontend:
+  image: vijaykardak/frontend:v2
+  replicas: 2

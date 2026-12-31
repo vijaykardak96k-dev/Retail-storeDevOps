@@ -1,0 +1,54 @@
+{{- range $name, $s := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-service
+spec:
+  replicas: {{ $s.replicas }}
+  selector:
+    matchLabels: { app: {{ $name }}-service }
+  template:
+    metadata:
+      labels: { app: {{ $name }}-service }
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") $ | sha256sum }}
+    spec:
+      {{- if $s.waitForMongo }}
+      initContainers:
+        - name: wait-for-mongo
+          image: {{ $.Values.mongodb.image }}
+          command:
+            - bash
+            - -c
+            - until mongosh "mongodb://mongodb-0.mongo-svc:27017/?replicaSet=rs0&serverSelectionTimeoutMS=3000" --quiet --eval 'db.hello()'; do echo waiting for MongoDB primary; sleep 5; done
+      {{- end }}
+      containers:
+        - name: {{ $name }}-service
+          image: {{ $s.image }}
+          ports:
+            - containerPort: {{ $s.port }}
+          envFrom:
+            - secretRef: { name: retail-secret }
+          readinessProbe:
+            httpGet: { path: /health, port: {{ $s.port }} }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: config, mountPath: /app/credentials/config.js, subPath: config.js }
+      volumes:
+        - name: config
+          configMap: { name: retail-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-service
+spec:
+  selector: { app: {{ $name }}-service }
+  ports:
+    - port: {{ $s.port }}
+      targetPort: {{ $s.port }}
+{{- end }}
